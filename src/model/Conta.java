@@ -10,11 +10,15 @@ import exception.SaldoInsuficienteException;
 public abstract class Conta {
     protected int numero;
     protected String titular;
+    protected String email;
+    protected String senha;
     protected double saldo;
 
-    Conta(int numero, String titular, double saldo){
+    Conta(int numero, String titular, String email, String senha, double saldo){
         this.numero = numero;
         this.titular = titular;
+        this.email = email;
+        this.senha = senha;
         this.saldo = saldo;
     }
 
