@@ -38,6 +38,13 @@ public abstract class Conta {
         return titular;
     }
 
+    public String getEmail() {
+        return email;
+    }
+    public String getSenha() {
+        return senha;
+    }
+
     public abstract void imprimirDados();
 
     @Override

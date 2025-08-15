@@ -9,6 +9,9 @@ import exception.SaldoInsuficienteException;
 
 public class ContaCorrente extends Conta{
 
+    public ContaCorrente(int numero, String titular, String email, String senha){
+        super(numero, titular, email, senha, 0);
+    }
     public ContaCorrente(int numero, String titular, String email, String senha, double saldo){
         super(numero, titular, email, senha, saldo);
     }
