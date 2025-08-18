@@ -7,6 +7,7 @@ package app;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.List;
 
 import javax.swing.JOptionPane;
 
@@ -17,30 +18,20 @@ import services.ContaService;
 public class App {
     public static void main(String[] args){
         ContaService cs = new ContaService();
+        List<ContaCorrente> contas, contasFiltradas;
+        
+        contas = cs.carregarContas("./src/resources/contas.txt");
+        contasFiltradas = cs.filterBySaldo(contas, 5000);
+        
+        System.out.println("-----------------\n");
+        contasFiltradas.forEach(System.out::println);
+        
+        System.out.println("-----------------\n");
+        System.out.println("Saldo total das contas: R$" + cs.calcularSaldoTotal(contas));
+        System.out.println("-----------------\n");
 
-        // try {
-        //     ContaCorrente conta = cs.lerConta("./src/data/conta.txt");
+        cs.imprimirContasAgrupadasPorSaldo(contas);
 
-        //     JOptionPane.showMessageDialog(null,
-        //         "Conta carregada:\nNúmero: " + conta.getNumero() +
-        //         "\nTitular: " + conta.getTitular() +
-        //         "\nSaldo: R$ " + conta.getSaldo());
-
-        //     String valorStr = JOptionPane.showInputDialog("Informe o valor para saque:");
-        //     double valor = Double.parseDouble(valorStr);
-
-        //     try {
-        //         cs.sacarValor(conta, valor);
-        //         JOptionPane.showMessageDialog(null, "Saque realizado com sucesso!");
-        //     } catch (SaldoInsuficienteException e) {
-        //         JOptionPane.showMessageDialog(null, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
-        //     }
-
-        //     cs.atualizarConta(conta, "./src/data/conta_atualizada.txt");
-
-        // } catch (IOException e) {
-        //     JOptionPane.showMessageDialog(null, "Erro ao acessar arquivo: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
-        // }
-
+        cs.imprimirContasAgrupadasPorSaldoPersonalizado(contasFiltradas, 10000.0, 11000.0);
     }
 }

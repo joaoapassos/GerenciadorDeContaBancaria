@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -32,7 +33,7 @@ public class ContaService {
     public List<ContaCorrente> carregarContas(String caminho){
         this.contasCaminho = caminho;
 
-        try (Stream<String> linhas = Files.lines(Paths.get(contasCaminho))){
+        try (Stream<String> linhas = Files.lines(Paths.get(caminho))){
             return linhas
                 .map(linha -> linha.split(","))
                 .filter(p -> p.length == 5)
@@ -46,7 +47,7 @@ public class ContaService {
                 .collect(Collectors.toList());
         }
         catch(IOException e){
-            System.err.println("Erro ao ler o arquivo: " + e.getMessage());
+            System.err.println("\n\nErro ao ler o arquivo\n\nDetalhes do erro " + e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -113,4 +114,72 @@ public class ContaService {
         Files.write(Paths.get(caminho), dados.getBytes());
     }
 
+    public List<ContaCorrente> filterBySaldo(List<ContaCorrente> contas, double valor){
+        return contas.stream()
+            .filter(c -> c.getSaldo() >= valor)
+            .collect(Collectors.toList());
+    }
+
+    public double calcularSaldoTotal(List<ContaCorrente> contas){
+        return contas.stream().mapToDouble(n -> n.getSaldo()).sum();   
+    }
+
+    public void imprimirSomaSaldoTotal(List<ContaCorrente> contas){
+        System.out.println("Saldo total das contas: R$" + this.calcularSaldoTotal(contas));
+    }
+
+    protected String agruparContasPorSaldo(List<ContaCorrente> contas) {
+        Map<String, List<ContaCorrente>> agrupados = contas.stream()
+            .collect(Collectors.groupingBy(conta -> {
+                double saldo = conta.getSaldo();
+                if (saldo <= 5000) return "Até R$ 5.000";
+                else if (saldo <= 10000) return "De R$ 5.001 a R$ 10.000";
+                else return "Acima de R$ 10.000";
+            }));
+
+        StringBuilder string = new StringBuilder();
+
+        agrupados.forEach((faixa, lista) -> {
+            string.append(faixa).append(":\n");
+            lista.forEach(conta -> string.append(" - Conta: ").append(conta.getNumero())
+                                        .append(", Titular: ").append(conta.getTitular())
+                                        .append(", Email: ").append(conta.getEmail())
+                                        .append(", Saldo: R$ ").append(conta.getSaldo()).append("\n"));
+        });
+
+        return string.toString();
+    }
+
+    public void imprimirContasAgrupadasPorSaldo(List<ContaCorrente> contas){
+        System.out.println(agruparContasPorSaldo(contas));
+    }
+
+    protected String agruparContasPorSaldoPersonalizado(List<ContaCorrente> contas, Double min, Double max) {
+        List<ContaCorrente> filtradas = contas.stream()
+            .filter(conta -> {
+                double saldo = conta.getSaldo();
+                return saldo >= min && saldo <= max;
+            })
+            .collect(Collectors.toList());
+
+        if (filtradas.isEmpty()) {
+            return String.format("\nNenhuma conta encontrada na faixa de R$%.2f a R$%.2f.\n", min, max);
+        }
+
+        StringBuilder string = new StringBuilder();
+        string.append(String.format("\nContas na faixa de R$%.2f a R$%.2f:\n", min, max));
+
+        filtradas.forEach(conta -> string.append(" - Conta: ").append(conta.getNumero())
+                                        .append(", Titular: ").append(conta.getTitular())
+                                        .append(", Email: ").append(conta.getEmail())
+                                        .append(", Saldo: R$ ").append(String.format("%.2f", conta.getSaldo()))
+                                        .append("\n"));
+
+        return string.toString();
+}
+
+
+    public void imprimirContasAgrupadasPorSaldoPersonalizado(List<ContaCorrente> contas, Double min, Double max){
+        System.out.println(agruparContasPorSaldoPersonalizado(contas, min, max));
+    }
 }

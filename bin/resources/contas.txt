@@ -1,3 +1,4 @@
-1,Joao,10000.0,123
-2,Ana,3000,456
-3,Olivia,5000,789
+1,Joao,joao@email.com,123,10000
+2,Ana,ana@email.com,456,3000
+3,Olivia,olivia@email.com,789,5000
+1,Silva,silva@email.com,3217,11000
