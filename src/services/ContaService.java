@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import exception.ContaInexistenteException;
 import exception.SaldoInsuficienteException;
 import model.ContaCorrente;
+import strategy.TarifaStrategy;
 
 public class ContaService {
 
@@ -54,7 +55,7 @@ public class ContaService {
 
     public ContaCorrente loginConta(List<ContaCorrente> contas, String email, String senha) throws ContaInexistenteException{
         for(ContaCorrente conta : contas){
-            if(conta.getEmail() == email && conta.getSenha() == senha) return conta;
+            if(conta.getEmail().equals(email.trim()) && conta.getSenha().equals(senha.trim())) return conta;
         }
 
         throw new ContaInexistenteException("Email ou senha inválido");
@@ -82,8 +83,8 @@ public class ContaService {
         }
     }
 
-    public void sacarValor(ContaCorrente conta, double valor) throws SaldoInsuficienteException {
-        conta.sacar(valor);
+    public void sacarValor(ContaCorrente conta, double valor, TarifaStrategy tarifa) throws SaldoInsuficienteException {
+        conta.sacar(tarifa.aplicar(valor));
 
         try{
             atualizarConta(conta);
@@ -105,8 +106,21 @@ public class ContaService {
     }
 
     public void atualizarConta(ContaCorrente conta) throws IOException {
-        String dados = conta.getNumero() + "," + conta.getTitular() + "," + conta.getSaldo();
-        Files.write(Paths.get(contasCaminho), dados.getBytes());
+        List<ContaCorrente> contas = this.carregarContas(this.contasCaminho);
+
+        for (int i = 0; i < contas.size(); i++) {
+        ContaCorrente atual = contas.get(i);
+        if (atual.getEmail().equals(conta.getEmail()) && atual.getSenha().equals(conta.getSenha())) {
+            contas.set(i, conta);
+            break;
+        }
+}
+
+        StringBuilder dados = new StringBuilder();
+        for (ContaCorrente c : contas) {
+            dados.append(c.toString()).append("\n");
+        }
+        Files.write(Paths.get(contasCaminho), dados.toString().getBytes());
     }
 
     public void atualizarConta(ContaCorrente conta, String caminho) throws IOException {
@@ -177,7 +191,6 @@ public class ContaService {
 
         return string.toString();
 }
-
 
     public void imprimirContasAgrupadasPorSaldoPersonalizado(List<ContaCorrente> contas, Double min, Double max){
         System.out.println(agruparContasPorSaldoPersonalizado(contas, min, max));

@@ -49,6 +49,6 @@ public abstract class Conta {
 
     @Override
     public String toString() {
-        return numero + "," + titular + "," + saldo;
+        return numero + "," + titular + "," + email + "," + senha + "," + saldo;
     }
 }
