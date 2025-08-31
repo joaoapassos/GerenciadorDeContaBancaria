@@ -1,5 +1,10 @@
 package strategy;
 
+/**
+ *
+ * @author joaoapassos
+ */
+
 import model.ContaCorrente;
 
 import java.util.List;

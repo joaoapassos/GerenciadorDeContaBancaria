@@ -13,6 +13,7 @@ import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import dao.ContasDAO;
 import exception.ContaInexistenteException;
 import exception.SaldoInsuficienteException;
 import model.ContaCorrente;
@@ -31,28 +32,33 @@ public class ContaService {
     //     return new ContaCorrente(numero, titular, saldo, "");
     // }
 
-    public List<ContaCorrente> carregarContas(String caminho){
-        this.contasCaminho = caminho;
+    // public List<ContaCorrente> carregarContas(String caminho){
+    //     this.contasCaminho = caminho;
+    //     try (Stream<String> linhas = Files.lines(Paths.get(caminho))){
+    //         return linhas
+    //             .map(linha -> linha.split(","))
+    //             .filter(p -> p.length == 5)
+    //             .map(p -> new ContaCorrente(
+    //                 Integer.parseInt(p[0].trim()),
+    //                 p[1].trim(),
+    //                 p[2].trim(),
+    //                 p[3].trim(),
+    //                 Double.parseDouble(p[4].trim())
+    //             ))
+    //             .collect(Collectors.toList());
+    //     }
+    //     catch(IOException e){
+    //         System.err.println("\n\nErro ao ler o arquivo\n\nDetalhes do erro " + e.getMessage());
+    //         return Collections.emptyList();
+    //     }
+    // }
 
-        try (Stream<String> linhas = Files.lines(Paths.get(caminho))){
-            return linhas
-                .map(linha -> linha.split(","))
-                .filter(p -> p.length == 5)
-                .map(p -> new ContaCorrente(
-                    Integer.parseInt(p[0].trim()),
-                    p[1].trim(),
-                    p[2].trim(),
-                    p[3].trim(),
-                    Double.parseDouble(p[4].trim())
-                ))
-                .collect(Collectors.toList());
-        }
-        catch(IOException e){
-            System.err.println("\n\nErro ao ler o arquivo\n\nDetalhes do erro " + e.getMessage());
-            return Collections.emptyList();
-        }
+    public List<ContaCorrente> carregarContas(){
+        ContasDAO contas = new ContasDAO();
+        return contas.listar();
     }
 
+    
     public ContaCorrente loginConta(List<ContaCorrente> contas, String email, String senha) throws ContaInexistenteException{
         for(ContaCorrente conta : contas){
             if(conta.getEmail().equals(email.trim()) && conta.getSenha().equals(senha.trim())) return conta;
@@ -61,71 +67,74 @@ public class ContaService {
         throw new ContaInexistenteException("Email ou senha inválido");
     }
 
+    // public void cadastrarConta(int numero, String titular, String email, String senha){
+    //     ContaCorrente conta = new ContaCorrente(numero, titular, email, senha);
+    //     try{
+    //         atualizarConta(conta);
+    //     }
+    //     catch(IOException e){
+    //         System.err.println("Erro ao salvar conta, detalhes do erro: " + e.getMessage());
+    //     }
+    // }
     public void cadastrarConta(int numero, String titular, String email, String senha){
         ContaCorrente conta = new ContaCorrente(numero, titular, email, senha);
 
-        try{
-            atualizarConta(conta);
-        }
-        catch(IOException e){
-            System.err.println("Erro ao salvar conta, detalhes do erro: " + e.getMessage());
-        }
+        ContasDAO dao = new ContasDAO();
+
+        dao.inserir(conta);
     }
 
     public void cadastrarConta(int numero, String titular, String email, String senha, double saldo){
         ContaCorrente conta = new ContaCorrente(numero, titular, email, senha, saldo);
 
-        try{
-            atualizarConta(conta);
-        }
-        catch(IOException e){
-            System.err.println("Erro ao salvar conta, detalhes do erro: " + e.getMessage());
-        }
+        ContasDAO dao = new ContasDAO();
+
+        dao.inserir(conta);
     }
 
     public void sacarValor(ContaCorrente conta, double valor, TarifaStrategy tarifa) throws SaldoInsuficienteException {
         conta.sacar(tarifa.aplicar(valor));
 
-        try{
-            atualizarConta(conta);
-        }
-        catch(IOException e){
-            System.err.println("Erro ao atualizar arquivo, detalhes do erro: " + e.getMessage());
-        }
+        atualizarConta(conta);
     }
 
     public void depositarValor(ContaCorrente conta, double valor){
         conta.depositar(valor);
 
-        try{
-            atualizarConta(conta);
-        }
-        catch(IOException e){
-            System.err.println("Erro ao atualizar arquivo, detalhes do erro: " + e.getMessage());
-        }
+        atualizarConta(conta);
     }
 
-    public void atualizarConta(ContaCorrente conta) throws IOException {
-        List<ContaCorrente> contas = this.carregarContas(this.contasCaminho);
+    // public void atualizarConta(ContaCorrente conta) throws IOException {    
+    //     List<ContaCorrente> contas = this.carregarContas(this.contasCaminho);
+    //     for (int i = 0; i < contas.size(); i++) {
+    //     ContaCorrente atual = contas.get(i);
+    //     if (atual.getEmail().equals(conta.getEmail()) && atual.getSenha().equals(conta.getSenha())) {
+    //         contas.set(i, conta);
+    //         break;
+    //     }
+    // }
+    //     StringBuilder dados = new StringBuilder();
+    //     for (ContaCorrente c : contas) {
+    //         dados.append(c.toString()).append("\n");
+    //     }
+    //     Files.write(Paths.get(contasCaminho), dados.toString().getBytes());
+    // }
 
-        for (int i = 0; i < contas.size(); i++) {
-        ContaCorrente atual = contas.get(i);
-        if (atual.getEmail().equals(conta.getEmail()) && atual.getSenha().equals(conta.getSenha())) {
-            contas.set(i, conta);
-            break;
-        }
-}
+    public void atualizarConta(ContaCorrente conta){    
+        ContasDAO dao = new ContasDAO();
 
-        StringBuilder dados = new StringBuilder();
-        for (ContaCorrente c : contas) {
-            dados.append(c.toString()).append("\n");
-        }
-        Files.write(Paths.get(contasCaminho), dados.toString().getBytes());
+        dao.atualizar(conta);
     }
 
-    public void atualizarConta(ContaCorrente conta, String caminho) throws IOException {
-        String dados = conta.getNumero() + "," + conta.getTitular() + "," + conta.getSaldo();
-        Files.write(Paths.get(caminho), dados.getBytes());
+    // public void atualizarConta(ContaCorrente conta, String caminho) throws IOException {
+    //     String dados = conta.getNumero() + "," + conta.getTitular() + "," + conta.getSaldo();
+    //     Files.write(Paths.get(caminho), dados.getBytes());
+    // }
+
+    public void deletarConta(ContaCorrente conta){
+        ContasDAO dao = new ContasDAO();
+
+        dao.remover(conta.getNumero());
     }
 
     public List<ContaCorrente> filterBySaldo(List<ContaCorrente> contas, double valor){
@@ -194,5 +203,11 @@ public class ContaService {
 
     public void imprimirContasAgrupadasPorSaldoPersonalizado(List<ContaCorrente> contas, Double min, Double max){
         System.out.println(agruparContasPorSaldoPersonalizado(contas, min, max));
+    }
+
+    public void imprimirContas(List<ContaCorrente> contas){
+        for(ContaCorrente c : contas){
+            System.out.println(c.toString());
+        }
     }
 }

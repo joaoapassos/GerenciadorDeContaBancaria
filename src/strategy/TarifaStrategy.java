@@ -1,5 +1,10 @@
 package strategy;
 
+/**
+ *
+ * @author joaoapassos
+ */
+
 public enum TarifaStrategy {
     FIXA{
         public double aplicar(double valor) {return valor+10;}

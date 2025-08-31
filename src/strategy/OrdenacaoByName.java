@@ -1,5 +1,10 @@
 package strategy;
 
+/**
+ *
+ * @author joaoapassos
+ */
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
